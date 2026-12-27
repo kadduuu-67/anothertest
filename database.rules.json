@@ -1,0 +1,157 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$roomCode": {
+        ".read": "auth != null",
+        "hostUid": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid",
+          ".validate": "newData.isString()"
+        },
+        "guestUid": {
+          ".write": "auth != null && root.child('rooms').child($roomCode).child('hostUid').exists() && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))",
+          ".validate": "!newData.exists() || (newData.isString() && newData.val() !== root.child('rooms').child($roomCode).child('hostUid').val())"
+        },
+        "meta": {
+          ".write": "auth != null && root.child('rooms').child($roomCode).child('hostUid').val() === auth.uid",
+          ".validate": "newData.hasChildren(['createdAt', 'updatedAt', 'status', 'level', 'hostName'])",
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "status": {
+            ".validate": "newData.val() === 'lobby' || newData.val() === 'playing' || newData.val() === 'closed'"
+          },
+          "level": {
+            ".validate": "newData.val() === 1"
+          },
+          "blindPeerId": {
+            ".validate": "newData.val() === null || newData.val() === 'host' || newData.val() === 'guest'"
+          },
+          "hostName": {
+            ".validate": "newData.isString() && newData.val().length <= 18"
+          },
+          "gameConfig": {
+            ".validate": "newData.hasChildren(['level', 'blindPeerId', 'hostPeerId', 'players'])"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "players": {
+          "$uid": {
+            ".write": "auth != null && (auth.uid === $uid || auth.uid === root.child('rooms').child($roomCode).child('hostUid').val()) && ($uid === root.child('rooms').child($roomCode).child('hostUid').val() || $uid === root.child('rooms').child($roomCode).child('guestUid').val())",
+            ".validate": "newData.hasChildren(['uid', 'name', 'role', 'ready', 'joinedAt'])",
+            "uid": {
+              ".validate": "newData.val() === $uid"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 18"
+            },
+            "role": {
+              ".validate": "newData.val() === 'host' || newData.val() === 'guest'"
+            },
+            "ready": {
+              ".validate": "newData.isBoolean()"
+            },
+            "joinedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "presence": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && ($uid === root.child('rooms').child($roomCode).child('hostUid').val() || $uid === root.child('rooms').child($roomCode).child('guestUid').val())",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "input": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && auth.uid === root.child('rooms').child($roomCode).child('guestUid').val()",
+            ".validate": "newData.hasChildren(['forward', 'right', 'sprint', 'jump', 'seq', 'at'])",
+            "forward": {
+              ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 1"
+            },
+            "right": {
+              ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 1"
+            },
+            "sprint": {
+              ".validate": "newData.isBoolean()"
+            },
+            "jump": {
+              ".validate": "newData.isBoolean()"
+            },
+            "seq": {
+              ".validate": "newData.isNumber()"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "gameState": {
+          ".write": "auth != null && auth.uid === root.child('rooms').child($roomCode).child('hostUid').val()",
+          ".validate": "newData.hasChildren(['players', 'complete', 'at'])"
+        },
+        "chat": {
+          "$messageId": {
+            ".write": "auth != null && !data.exists() && (auth.uid === root.child('rooms').child($roomCode).child('hostUid').val() || auth.uid === root.child('rooms').child($roomCode).child('guestUid').val())",
+            ".validate": "newData.hasChildren(['uid', 'name', 'text', 'at'])",
+            "uid": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 18"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 240"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "publicRooms": {
+      "$roomCode": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('ownerId').val() === auth.uid) || (data.exists() && data.child('ownerId').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['code', 'hostName', 'playerCount', 'status', 'updatedAt', 'ownerId'])",
+        "code": {
+          ".validate": "$roomCode.matches(/^[A-HJ-NP-Z2-9]{6}$/) && newData.val() === $roomCode"
+        },
+        "hostName": {
+          ".validate": "newData.isString() && newData.val().length <= 18"
+        },
+        "playerCount": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 2"
+        },
+        "status": {
+          ".validate": "newData.val() === 'lobby' || newData.val() === 'playing'"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "ownerId": {
+          ".validate": "newData.isString() && newData.val() === auth.uid"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

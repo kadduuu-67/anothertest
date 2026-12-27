@@ -1,0 +1,11 @@
+{
+  "name": "wayfarer-coop-prototype",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "A two-player cooperative browser game using Firebase Realtime Database as a multiplayer relay.",
+  "scripts": {
+    "serve": "python -m http.server 8080",
+    "test": "node --test"
+  }
+}
